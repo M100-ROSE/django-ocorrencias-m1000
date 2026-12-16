@@ -1,0 +1,155 @@
+{% load static %}<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}Zeladoria Urbana — M1000{% endblock %}</title>
+  <style>
+    :root {
+      --bg: #0c0c0c;
+      --bg-elev: #141414;
+      --bg-elev-2: #1b1b1b;
+      --linha: #2a2a2a;
+      --texto: #ececec;
+      --texto-fraco: #9a9a9a;
+      --amarelo: #ffc61a;
+      --amarelo-forte: #ffd451;
+      --verde: #39d98a;
+      --azul: #4dabf7;
+      --laranja: #ff9f43;
+      --vermelho: #ff5c5c;
+      --roxo: #b197fc;
+      --raio: 10px;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--texto);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+    a { color: var(--amarelo); text-decoration: none; }
+    a:hover, a:focus { text-decoration: underline; }
+    :focus-visible { outline: 2px solid var(--amarelo); outline-offset: 2px; }
+    header.topo {
+      border-bottom: 1px solid var(--linha);
+      background: #0f0f0f;
+      position: sticky; top: 0; z-index: 10;
+    }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+    .topo .wrap { display: flex; align-items: center; gap: 24px; min-height: 64px; flex-wrap: wrap; }
+    .marca { font-weight: 800; letter-spacing: .5px; font-size: 1.05rem; color: var(--texto); }
+    .marca span { color: var(--amarelo); }
+    nav.principal { display: flex; gap: 18px; margin-left: auto; flex-wrap: wrap; }
+    nav.principal a { color: var(--texto-fraco); font-weight: 600; font-size: .92rem; }
+    nav.principal a.ativo, nav.principal a:hover { color: var(--amarelo); text-decoration: none; }
+    main { padding: 32px 0 64px; }
+    h1 { font-size: 1.6rem; margin: 0 0 6px; }
+    h2 { font-size: 1.15rem; margin: 0 0 14px; }
+    .sub { color: var(--texto-fraco); margin: 0 0 26px; }
+    .painel {
+      background: var(--bg-elev);
+      border: 1px solid var(--linha);
+      border-radius: var(--raio);
+      padding: 18px;
+    }
+    .grade { display: grid; gap: 14px; }
+    .grade.cols-2 { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+    .grade.cols-4 { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+    .metrica { background: var(--bg-elev); border: 1px solid var(--linha); border-radius: var(--raio); padding: 16px; }
+    .metrica .valor { font-size: 1.8rem; font-weight: 800; color: var(--amarelo); }
+    .metrica .rotulo { color: var(--texto-fraco); font-size: .82rem; text-transform: uppercase; letter-spacing: .06em; }
+    .badge {
+      display: inline-block; padding: 2px 10px; border-radius: 999px;
+      font-size: .75rem; font-weight: 700; letter-spacing: .03em; text-transform: uppercase;
+      border: 1px solid transparent; white-space: nowrap;
+    }
+    .badge.resolvida { color: var(--verde); border-color: rgba(57,217,138,.4); background: rgba(57,217,138,.1); }
+    .badge.duplicada { color: var(--roxo); border-color: rgba(177,151,252,.4); background: rgba(177,151,252,.1); }
+    .badge.vencida { color: var(--vermelho); border-color: rgba(255,92,92,.45); background: rgba(255,92,92,.12); }
+    .badge.urgente { color: var(--laranja); border-color: rgba(255,159,67,.45); background: rgba(255,159,67,.12); }
+    .badge.noprazo { color: var(--azul); border-color: rgba(77,171,247,.4); background: rgba(77,171,247,.1); }
+    .badge.status-aberta { color: var(--amarelo); border-color: rgba(255,198,26,.4); background: rgba(255,198,26,.1); }
+    .badge.status-em_analise { color: var(--azul); border-color: rgba(77,171,247,.4); background: rgba(77,171,247,.1); }
+    .tabela { width: 100%; border-collapse: collapse; font-size: .92rem; }
+    .tabela th, .tabela td { text-align: left; padding: 11px 10px; border-bottom: 1px solid var(--linha); vertical-align: top; }
+    .tabela th { color: var(--texto-fraco); font-size: .76rem; text-transform: uppercase; letter-spacing: .06em; }
+    .tabela tr:last-child td { border-bottom: none; }
+    .tabela tbody tr:hover { background: var(--bg-elev-2); }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .88em; }
+    .fraco { color: var(--texto-fraco); }
+    .filtros { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; margin-bottom: 20px; }
+    .filtros .campo { flex: 1 1 170px; min-width: 0; }
+    .campo { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+    .campo label { font-size: .78rem; color: var(--texto-fraco); text-transform: uppercase; letter-spacing: .05em; }
+    input, select, textarea {
+      background: #101010; color: var(--texto); border: 1px solid var(--linha);
+      border-radius: 8px; padding: 10px 12px; font: inherit; min-width: 0; width: 100%; max-width: 100%;
+    }
+    .acoes { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    input:focus, select:focus, textarea:focus { border-color: var(--amarelo); outline: none; }
+    textarea { resize: vertical; width: 100%; }
+    .btn {
+      display: inline-block; border: 1px solid var(--amarelo); background: var(--amarelo);
+      color: #111; font-weight: 700; padding: 10px 18px; border-radius: 8px; cursor: pointer;
+      font-size: .92rem; text-decoration: none;
+    }
+    .btn:hover { background: var(--amarelo-forte); text-decoration: none; }
+    .btn.secundario { background: transparent; color: var(--amarelo); }
+    .btn.secundario:hover { background: rgba(255,198,26,.1); }
+    .msg { border-radius: 8px; padding: 12px 14px; margin-bottom: 14px; border: 1px solid var(--linha); background: var(--bg-elev-2); }
+    .msg.success { border-color: rgba(57,217,138,.5); color: var(--verde); }
+    .msg.warning { border-color: rgba(255,198,26,.55); color: var(--amarelo); }
+    .msg.error { border-color: rgba(255,92,92,.5); color: var(--vermelho); }
+    .erros { color: var(--vermelho); font-size: .85rem; margin: 6px 0 0; padding-left: 18px; }
+    .form-linha { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+    .form-linha .largo { grid-column: 1 / -1; }
+    dl.dados { display: grid; grid-template-columns: max-content 1fr; gap: 10px 20px; margin: 0; }
+    dl.dados dt { color: var(--texto-fraco); font-size: .82rem; text-transform: uppercase; letter-spacing: .05em; }
+    dl.dados dd { margin: 0; }
+    .vazio { color: var(--texto-fraco); padding: 24px 0; text-align: center; }
+    footer { border-top: 1px solid var(--linha); color: var(--texto-fraco); font-size: .8rem; padding: 20px 0; }
+    ul.limpa { list-style: none; margin: 0; padding: 0; }
+    .chip { display: inline-block; padding: 2px 9px; border-radius: 999px; background: var(--bg-elev-2); border: 1px solid var(--linha); font-size: .8rem; margin: 0 6px 6px 0; }
+    @media (max-width: 640px) {
+      .topo .wrap { gap: 12px; padding-top: 10px; padding-bottom: 10px; }
+      nav.principal { margin-left: 0; }
+      .tabela, .tabela tbody { display: block; width: 100%; }
+      .tabela thead { display: none; }
+      .tabela tbody tr { display: block; width: 100%; border-bottom: 1px solid var(--linha); padding: 10px 0; }
+      .tabela tbody td { display: flex; justify-content: space-between; gap: 12px; border: none; padding: 4px 0; text-align: right; overflow-wrap: anywhere; }
+      .tabela tbody td::before { content: attr(data-rotulo); color: var(--texto-fraco); font-size: .76rem; text-transform: uppercase; text-align: left; flex: 0 0 auto; }
+      .painel { padding: 14px; }
+      dl.dados { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topo">
+    <div class="wrap">
+      <div class="marca">ZELADORIA<span>•</span>M1000</div>
+      <nav class="principal" aria-label="Navegação principal">
+        <a href="{% url 'ocorrencias:home' %}"{% if request.resolver_match.url_name == 'home' %} class="ativo" aria-current="page"{% endif %}>Ocorrências</a>
+        <a href="{% url 'ocorrencias:nova' %}"{% if request.resolver_match.url_name == 'nova' %} class="ativo" aria-current="page"{% endif %}>Nova</a>
+        <a href="{% url 'ocorrencias:resumo' %}"{% if request.resolver_match.url_name == 'resumo' %} class="ativo" aria-current="page"{% endif %}>Resumo</a>
+        <a href="/api/saude">API</a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    {% if messages %}
+      <div role="status" aria-live="polite">
+        {% for message in messages %}
+          <div class="msg {{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+    {% block conteudo %}{% endblock %}
+  </main>
+  <footer>
+    <div class="wrap">Ocorrências urbanas · deduplicação por proximidade · SLA em dias úteis · Django</div>
+  </footer>
+</body>
+</html>

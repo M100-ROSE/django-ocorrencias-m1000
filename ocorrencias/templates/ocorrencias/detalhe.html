@@ -1,0 +1,76 @@
+{% extends "ocorrencias/base.html" %}
+{% block titulo %}{{ ocorrencia.protocolo }} — Zeladoria M1000{% endblock %}
+{% block conteudo %}
+  <p class="fraco" style="margin-bottom:8px"><a href="{% url 'ocorrencias:home' %}">← Ocorrências</a></p>
+  <h1 class="mono">{{ ocorrencia.protocolo }}</h1>
+  <p class="sub">
+    <span class="badge status-{{ ocorrencia.status }}">{{ ocorrencia.get_status_display }}</span>
+    <span class="badge {{ situacao|cut:' ' }}">{{ situacao_rotulo }}</span>
+    {% if ocorrencia.duplicada_de %}<span class="badge duplicada">duplicata de <a href="{% url 'ocorrencias:detalhe' ocorrencia.duplicada_de.protocolo %}">{{ ocorrencia.duplicada_de.protocolo }}</a></span>{% endif %}
+  </p>
+
+  <div class="grade cols-2">
+    <section class="painel" aria-labelledby="dados-titulo">
+      <h2 id="dados-titulo">Dados</h2>
+      <dl class="dados">
+        <dt>Categoria</dt><dd>{{ ocorrencia.categoria.nome }}</dd>
+        <dt>Equipe</dt><dd>{{ ocorrencia.categoria.equipe_responsavel|default:"—" }}</dd>
+        <dt>Bairro</dt><dd>{{ ocorrencia.bairro }}</dd>
+        <dt>Latitude</dt><dd class="mono">{{ ocorrencia.latitude }}</dd>
+        <dt>Longitude</dt><dd class="mono">{{ ocorrencia.longitude }}</dd>
+        <dt>Prioridade</dt><dd>{{ ocorrencia.prioridade|default:"—" }}</dd>
+        <dt>Protocolo</dt><dd class="mono">{{ ocorrencia.protocolo }}</dd>
+      </dl>
+    </section>
+
+    <section class="painel" aria-labelledby="prazo-titulo">
+      <h2 id="prazo-titulo">Prazo e datas</h2>
+      <dl class="dados">
+        <dt>Registrada em</dt><dd>{{ ocorrencia.criada_em|date:"d/m/Y H:i" }}</dd>
+        <dt>Prazo SLA</dt><dd>{{ ocorrencia.prazo_sla|date:"d/m/Y" }} <span class="fraco">({{ ocorrencia.categoria.sla_dias_uteis }} dias úteis)</span></dd>
+        <dt>Situação</dt><dd>{{ situacao_rotulo }}</dd>
+        <dt>Resolvida em</dt><dd>{% if ocorrencia.resolvida_em %}{{ ocorrencia.resolvida_em|date:"d/m/Y H:i" }}{% else %}—{% endif %}</dd>
+        {% if distancia_original %}
+          <dt>Distância da original</dt><dd class="mono">{{ distancia_original }} m</dd>
+        {% endif %}
+      </dl>
+    </section>
+  </div>
+
+  <section class="painel" style="margin-top:16px" aria-labelledby="desc-titulo">
+    <h2 id="desc-titulo">Descrição</h2>
+    <p style="white-space:pre-line; margin:0">{{ ocorrencia.descricao }}</p>
+  </section>
+
+  <section class="painel" style="margin-top:16px" aria-labelledby="hist-titulo">
+    <h2 id="hist-titulo">Histórico de status</h2>
+    {% if historico %}
+      <table class="tabela">
+        <thead><tr><th scope="col">Quando</th><th scope="col">De</th><th scope="col">Para</th><th scope="col">Observação</th></tr></thead>
+        <tbody>
+          {% for h in historico %}
+            <tr>
+              <td data-rotulo="Quando" class="mono">{{ h.em|date:"d/m/Y H:i" }}</td>
+              <td data-rotulo="De">{{ h.de_status|default:"—" }}</td>
+              <td data-rotulo="Para">{{ h.para_status }}</td>
+              <td data-rotulo="Observação" class="fraco">{{ h.observacao|default:"—" }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p class="vazio">Sem histórico registrado.</p>
+    {% endif %}
+  </section>
+
+  {% if duplicatas %}
+    <section class="painel" style="margin-top:16px" aria-labelledby="dups-titulo">
+      <h2 id="dups-titulo">Duplicatas apontando para esta ocorrência</h2>
+      <ul class="limpa">
+        {% for d in duplicatas %}
+          <li><a class="mono" href="{% url 'ocorrencias:detalhe' d.protocolo %}">{{ d.protocolo }}</a> <span class="fraco">— {{ d.criada_em|date:"d/m/Y H:i" }}</span></li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% endif %}
+{% endblock %}

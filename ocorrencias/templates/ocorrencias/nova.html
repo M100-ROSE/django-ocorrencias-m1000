@@ -1,0 +1,51 @@
+{% extends "ocorrencias/base.html" %}
+{% block titulo %}Nova ocorrência — Zeladoria M1000{% endblock %}
+{% block conteudo %}
+  <h1>Registrar ocorrência</h1>
+  <p class="sub">O sistema calcula o prazo de SLA em dias úteis e verifica duplicatas num raio de 300 m da mesma categoria.</p>
+
+  <form class="painel" method="post" action="{% url 'ocorrencias:nova' %}" novalidate>
+    {% csrf_token %}
+    {% if form.non_field_errors %}
+      <div class="msg error" role="alert">
+        {% for erro in form.non_field_errors %}<div>{{ erro }}</div>{% endfor %}
+      </div>
+    {% endif %}
+    <div class="form-linha">
+      <div class="campo largo">
+        <label for="{{ form.categoria.id_for_label }}">Categoria</label>
+        {{ form.categoria }}
+        {% if form.categoria.errors %}<ul class="erros">{% for e in form.categoria.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+      </div>
+      <div class="campo largo">
+        <label for="{{ form.descricao.id_for_label }}">Descrição</label>
+        {{ form.descricao }}
+        {% if form.descricao.errors %}<ul class="erros">{% for e in form.descricao.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+      </div>
+      <div class="campo">
+        <label for="{{ form.bairro.id_for_label }}">Bairro</label>
+        {{ form.bairro }}
+        {% if form.bairro.errors %}<ul class="erros">{% for e in form.bairro.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+      </div>
+      <div class="campo">
+        <label for="{{ form.prioridade.id_for_label }}">Prioridade (1–5)</label>
+        {{ form.prioridade }}
+        {% if form.prioridade.errors %}<ul class="erros">{% for e in form.prioridade.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+      </div>
+      <div class="campo">
+        <label for="{{ form.latitude.id_for_label }}">Latitude</label>
+        {{ form.latitude }}
+        {% if form.latitude.errors %}<ul class="erros">{% for e in form.latitude.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+      </div>
+      <div class="campo">
+        <label for="{{ form.longitude.id_for_label }}">Longitude</label>
+        {{ form.longitude }}
+        {% if form.longitude.errors %}<ul class="erros">{% for e in form.longitude.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+      </div>
+      <div class="largo acoes">
+        <button class="btn" type="submit">Registrar</button>
+        <a class="btn secundario" href="{% url 'ocorrencias:home' %}">Cancelar</a>
+      </div>
+    </div>
+  </form>
+{% endblock %}

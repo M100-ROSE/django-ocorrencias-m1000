@@ -1,0 +1,62 @@
+{% extends "ocorrencias/base.html" %}
+{% block titulo %}Resumo — Zeladoria M1000{% endblock %}
+{% block conteudo %}
+  <h1>Resumo</h1>
+  <p class="sub">Indicadores de zeladoria urbana com base no estado atual das ocorrências.</p>
+
+  <div class="grade cols-4">
+    <div class="metrica"><div class="rotulo">Total</div><div class="valor">{{ resumo.total }}</div></div>
+    <div class="metrica"><div class="rotulo">Vencidas</div><div class="valor">{{ resumo.vencidas }}</div></div>
+    <div class="metrica"><div class="rotulo">Duplicadas evitadas</div><div class="valor">{{ resumo.duplicadas_evitadas }}</div></div>
+    <div class="metrica">
+      <div class="rotulo">Tempo médio de resolução</div>
+      <div class="valor">{% if resumo.tempo_medio_resolucao_dias is not None %}{{ resumo.tempo_medio_resolucao_dias }} d{% else %}—{% endif %}</div>
+    </div>
+  </div>
+
+  <div class="grade cols-2" style="margin-top:16px">
+    <section class="painel" aria-labelledby="por-status">
+      <h2 id="por-status">Por status</h2>
+      <table class="tabela">
+        <thead><tr><th scope="col">Status</th><th scope="col">Total</th></tr></thead>
+        <tbody>
+          {% for status, total in resumo.por_status.items %}
+            <tr><td data-rotulo="Status">{{ status }}</td><td data-rotulo="Total">{{ total }}</td></tr>
+          {% empty %}
+            <tr><td colspan="2" class="vazio">Sem dados.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </section>
+
+    <section class="painel" aria-labelledby="por-categoria">
+      <h2 id="por-categoria">Por categoria</h2>
+      <table class="tabela">
+        <thead><tr><th scope="col">Categoria</th><th scope="col">Total</th></tr></thead>
+        <tbody>
+          {% for linha in resumo.por_categoria %}
+            <tr><td data-rotulo="Categoria">{{ linha.categoria }}</td><td data-rotulo="Total">{{ linha.total }}</td></tr>
+          {% empty %}
+            <tr><td colspan="2" class="vazio">Sem dados.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </section>
+  </div>
+
+  <section class="painel" style="margin-top:16px" aria-labelledby="por-bairro">
+    <h2 id="por-bairro">Por bairro</h2>
+    {% if resumo.por_bairro %}
+      <table class="tabela">
+        <thead><tr><th scope="col">Bairro</th><th scope="col">Total</th></tr></thead>
+        <tbody>
+          {% for linha in resumo.por_bairro %}
+            <tr><td data-rotulo="Bairro">{{ linha.bairro }}</td><td data-rotulo="Total">{{ linha.total }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p class="vazio">Sem dados.</p>
+    {% endif %}
+  </section>
+{% endblock %}

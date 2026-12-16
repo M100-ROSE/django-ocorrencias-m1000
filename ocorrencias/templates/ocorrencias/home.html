@@ -1,0 +1,73 @@
+{% extends "ocorrencias/base.html" %}
+{% block titulo %}Ocorrências — Zeladoria M1000{% endblock %}
+{% block conteudo %}
+  <h1>Ocorrências</h1>
+  <p class="sub">{{ total }} ocorrência{{ total|pluralize }} encontrada{{ total|pluralize }}. Situação calculada pelo prazo de SLA em dias úteis.</p>
+
+  <form class="painel filtros" method="get" action="{% url 'ocorrencias:home' %}" role="search" aria-label="Filtros de ocorrências">
+    <div class="campo">
+      <label for="status">Status</label>
+      <select id="status" name="status">
+        <option value="">Todos</option>
+        {% for valor, rotulo in status_choices %}
+          <option value="{{ valor }}"{% if filtros.status == valor %} selected{% endif %}>{{ rotulo }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="campo">
+      <label for="categoria">Categoria</label>
+      <select id="categoria" name="categoria">
+        <option value="">Todas</option>
+        {% for cat in categorias %}
+          <option value="{{ cat.id }}"{% if filtros.categoria == cat.id|stringformat:"s" %} selected{% endif %}>{{ cat.nome }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="campo">
+      <label for="bairro">Bairro</label>
+      <input id="bairro" name="bairro" value="{{ filtros.bairro }}" placeholder="Ex.: Centro" list="lista-bairros">
+      <datalist id="lista-bairros">
+        {% for b in bairros %}<option value="{{ b }}">{% endfor %}
+      </datalist>
+    </div>
+    <div class="campo">
+      <label for="busca">Busca</label>
+      <input id="busca" name="busca" value="{{ filtros.busca }}" placeholder="Protocolo, bairro ou descrição">
+    </div>
+    <button class="btn" type="submit">Filtrar</button>
+    <a class="btn secundario" href="{% url 'ocorrencias:home' %}">Limpar</a>
+  </form>
+
+  <div class="painel" role="region" aria-label="Lista de ocorrências">
+    {% if cartoes %}
+      <table class="tabela">
+        <thead>
+          <tr>
+            <th scope="col">Protocolo</th>
+            <th scope="col">Categoria</th>
+            <th scope="col">Bairro</th>
+            <th scope="col">Status</th>
+            <th scope="col">Situação</th>
+            <th scope="col">Prazo SLA</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for c in cartoes %}
+            <tr>
+              <td data-rotulo="Protocolo"><a class="mono" href="{% url 'ocorrencias:detalhe' c.obj.protocolo %}">{{ c.obj.protocolo }}</a></td>
+              <td data-rotulo="Categoria">{{ c.obj.categoria.nome }}</td>
+              <td data-rotulo="Bairro">{{ c.obj.bairro }}</td>
+              <td data-rotulo="Status"><span class="badge status-{{ c.obj.status }}">{{ c.obj.get_status_display }}</span></td>
+              <td data-rotulo="Situação"><span class="badge {{ c.situacao|cut:' ' }}">{{ c.situacao_rotulo }}</span></td>
+              <td data-rotulo="Prazo SLA"><span class="mono">{{ c.obj.prazo_sla|date:"d/m/Y" }}</span></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p class="vazio">Nenhuma ocorrência para os filtros informados.</p>
+    {% endif %}
+  </div>
+
+  <p style="margin-top:18px"><a class="btn" href="{% url 'ocorrencias:nova' %}">Registrar ocorrência</a></p>
+{% endblock %}
